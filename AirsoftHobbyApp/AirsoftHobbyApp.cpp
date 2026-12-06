@@ -16,11 +16,210 @@ using namespace std;
 //Enum Definition
 enum SkillLevel {BEGINNER = 1, INTERMEDIATE, ADVANCED};
 
-//struct Definition
-struct MonthLog 
+//Class Definition
+class Session
 {
-    int monthNumber = 0;
-    double hoursPlayed = 0.0;
+    private:
+        static const int months = 3;
+        //struct Definition
+        struct MonthLog
+        {
+            int monthNumber = 0;
+            double hoursPlayed = 0.0;
+        };
+        //struct Declaration
+        MonthLog history[months] = {};
+        //Declare Variables
+        double averageHours = 0.0;
+        double estimatedBbsPerMonth = 0.0;
+        double totalMonthlyCost = 0.0;
+        string operatorTier = "";
+        string budgetWarning = "";
+    public:
+        //Constructer
+        Session() {
+            for (int i = 0; i < months; i++) {
+                history[i].monthNumber = i + 1;
+                history[i].hoursPlayed = 0.0;
+            }
+            averageHours = 0.0;
+            estimatedBbsPerMonth = 0.0;
+            totalMonthlyCost = 0.0;
+            operatorTier = "";
+            budgetWarning = "";
+        }
+        // --- FUNCTION DEFINITIONS ---
+        //Function to get montly hours average
+        void getMonthlyHoursAverage() {
+            double totalHours = 0.0;
+
+            cout << "Enter your hours for the last " << months << " MONTHS:" << endl;
+
+            for (int i = 0; i < months; i++) {
+                history[i].monthNumber = i + 1;
+                cout << "Enter hours played for Month " << i + 1 << ": ";
+                cin >> history[i].hoursPlayed;
+
+                // Array Based Validation 
+                while (!cin || history[i].hoursPlayed < 0) {
+                    cout << "Invalid input. Enter zero or more hours: ";
+                    cin.clear();
+                    cin.ignore(10000, '\n');
+                    cin >> history[i].hoursPlayed;
+                }
+
+                totalHours += history[i].hoursPlayed;
+            }
+
+            cin.ignore(10000, '\n');
+
+            // Calculate the average
+            averageHours = totalHours / months;
+        }
+        // Function to perform calculations and evaluate compound condition if/else statements
+        void calculateTacticalMetrics(double costPerBb, string playStyle) {
+            // Compute derived values
+            estimatedBbsPerMonth = averageHours * 600.0;
+            totalMonthlyCost = estimatedBbsPerMonth * costPerBb;
+
+            // Compound if/else block 1: Determines Operator Tier
+            if (averageHours >= 15 && costPerBb >= 0.03) {
+                operatorTier = "Tier-1 Heavy Operator (High Engagement & Precision Ammo)";
+            }
+            else if (averageHours >= 5 && costPerBb >= 0.02) {
+                operatorTier = "Veteran Skirmisher (Moderate Activity)";
+            }
+            else {
+                operatorTier = "Casual Weekend Operative (Light Activity)";
+            }
+
+            // Compound if/else block 2: Determines Budget Risk
+            if (averageHours > 40.0 && (playStyle == "Milsim" || playStyle == "milsim" || playStyle == "CQB" || playStyle == "cqb")) {
+                budgetWarning = "High Consumption Warning: High expenditure rate detected for intensive play style.";
+            }
+            else {
+                budgetWarning = "Expense Level: Operating within standard budgetary thresholds.";
+            }
+        }
+        // Function to run the interactive menu using a do-while loop and switch statement
+        void runTacticalMenu(double costPerBb, string PlayStyle) {
+            int menuChoice = 0;
+
+            do {
+                cout << "========================================================" << endl;
+                cout << "              EXTRA TACTICAL OPERATIONS MENU            " << endl;
+                cout << "========================================================" << endl;
+                cout << "1. Financial & Ammo Consumption Breakdown" << endl;
+                cout << "2. Operator Tier & Experience Analysis" << endl;
+                cout << "3. Proceed to Final Report File Generation" << endl;
+                cout << "Enter your menu selection (1-3): ";
+                cin >> menuChoice;
+                cout << endl;
+
+                // Validation loop for menu choice
+                while (!cin) {
+                    cout << "Input Error: Invalid selection type! Enter a number (1-3): ";
+                    cin.clear();
+                    cin.ignore(10000, '\n');
+                    cin >> menuChoice;
+                }
+
+                // Switch statement handling menu navigation
+                switch (menuChoice) {
+                case 1:
+                    cout << "[Menu Selection 1]: Generating Financial & Consumption Breakdown..." << endl;
+                    cout << "Estimated Monthly Expense: $" << fixed << setprecision(2) << totalMonthlyCost << endl;
+                    cout << "Advisory Notice: " << budgetWarning << endl << endl;
+                    break;
+                case 2:
+                    cout << "[Menu Selection 2]: Generating Tier & Experience Analysis..." << endl;
+                    cout << "Assessed Classification: " << operatorTier << endl << endl;
+                    break;
+                case 3:
+                    cout << "[Menu Selection 3]: Exiting menu and finalizing report..." << endl << endl;
+                    break;
+                default:
+                    cout << "[Invalid Selection]: Please choose an option between 1 and 3." << endl << endl;
+                    break;
+                }
+            } while (menuChoice != 3);
+        }
+        // Function to display the summary table and save the formatted report to "report.txt"
+        void saveReportToFile(string favoriteReplica, string playStyle, double costPerBb, SkillLevel userSkill) const {
+
+            //If/Else Strucure for userSkill enum
+            string skillName = "";
+            if (userSkill == BEGINNER) {
+                skillName = "Beginner";
+            }
+            else if (userSkill == INTERMEDIATE) {
+                skillName = "Intermediate";
+            }
+            else {
+                skillName = "Advanced";
+            }
+
+
+            // --- Formatted Console Output Table ---
+            cout << fixed << showpoint << setprecision(2);
+            cout << "========================================================" << endl;
+            cout << "               AIRSOFT TACTICAL SUMMARY REPORT          " << endl;
+            cout << "========================================================" << endl;
+            cout << setw(30) << left << "Favorite Replica:" << setw(17) << right << favoriteReplica << endl;
+            cout << setw(30) << left << "Preferred Play Style:" << setw(17) << right << playStyle << endl;
+            cout << setw(30) << left << "Skill Level:" << setw(22) << right << skillName << endl;
+            cout << "========================================================" << endl;
+            cout << "               HOURS PLAYED PER MONTH         " << endl;
+            cout << "========================================================" << endl;
+            for (int i = 0; i < months; i++) {
+                cout << setw(1) << left << "Month " << history[i].monthNumber << ":" << setw(36) << right << "Hours Played: " << history[i].hoursPlayed << endl;
+            }
+            cout << "========================================================" << endl;
+            cout << setw(30) << left << "Average Hours Played/Month:" << setw(18) << right << averageHours << endl;
+            cout << setw(30) << left << "Estimated BBs/Month:" << setw(21) << right << estimatedBbsPerMonth << endl;
+            cout << setw(30) << left << "Cost Per BB:" << setw(15) << right << "$" << costPerBb << endl;
+            cout << setw(30) << left << "Estimated Monthly Expense:" << setw(15) << right << "$" << totalMonthlyCost << endl;
+            cout << setw(30) << left << "Operator Classification:" << setw(20) << right << operatorTier << endl;
+            cout << setw(30) << left << "Budget Warning:" << setw(20) << right << budgetWarning << endl;
+            cout << "========================================================" << endl;
+
+
+            // --- File Output Stream ---
+            ofstream reportFile;
+            reportFile.open("report.txt");
+
+            if (!reportFile) {
+                cout << "Error: Could not create or open 'report.txt'!" << endl;
+                return;
+            }
+
+            // Write formatted report to file
+            reportFile << fixed << showpoint << setprecision(2);
+            reportFile << "========================================================" << endl;
+            reportFile << "               AIRSOFT TACTICAL SUMMARY REPORT          " << endl;
+            reportFile << "========================================================" << endl;
+            reportFile << setw(30) << left << "Favorite Replica:" << setw(17) << right << favoriteReplica << endl;
+            reportFile << setw(30) << left << "Preferred Play Style:" << setw(17) << right << playStyle << endl;
+            reportFile << setw(30) << left << "Skill Level:" << setw(22) << right << skillName << endl;
+            reportFile << "========================================================" << endl;
+            reportFile << "               HOURS PLAYED PER MONTH         " << endl;
+            reportFile << "========================================================" << endl;
+            for (int i = 0; i < months; i++) {
+                reportFile << setw(1) << left << "Month " << history[i].monthNumber << ":" << setw(36) << right << "Hours Played: " << history[i].hoursPlayed << endl;
+            }
+            reportFile << "========================================================" << endl;
+            reportFile << setw(30) << left << "Average Hours Played/Month:" << setw(18) << right << averageHours << endl;
+            reportFile << setw(30) << left << "Estimated BBs/Month:" << setw(21) << right << estimatedBbsPerMonth << endl;
+            reportFile << setw(30) << left << "Cost Per BB:" << setw(15) << right << "$" << costPerBb << endl;
+            reportFile << setw(30) << left << "Estimated Monthly Expense:" << setw(15) << right << "$" << totalMonthlyCost << endl;
+            reportFile << setw(30) << left << "Operator Classification:" << setw(20) << right << operatorTier << endl;
+            reportFile << setw(30) << left << "Budget Warning:" << setw(20) << right << budgetWarning << endl;
+            reportFile << "========================================================" << endl;
+
+            reportFile.close();
+
+            cout << endl << "Success: Formatted report saved to 'report.txt'." << endl;
+        }
 };
 
 
@@ -28,64 +227,37 @@ struct MonthLog
 void displayBanner();
 void setConsoleColor(string colorCode);
 void getValidatedInputs(string& favoriteReplica, string& playStyle, double& costPerBb, SkillLevel& skill);
-void calculateTacticalMetrics(double averageHours, double costPerBb, string playStyle,
-    double& estimatedBbsPerMonth, double& totalMonthlyCost,
-    string& operatorTier, string& budgetWarning);
-void runTacticalMenu(string favoriteReplica, string playStyle,
-    double estimatedBbsPerMonth, double costPerBb, double totalMonthlyCost,
-    string operatorTier, string budgetWarning);
-void saveReportToFile(string favoriteReplica, string playStyle, double averageHours,
-    double estimatedBbsPerMonth, double costPerBb, double totalMonthlyCost,
-    string operatorTier, string budgetWarning, SkillLevel userSkill, MonthLog history[], int months);
-double getMonthlyHoursAverage(MonthLog history[], int months);
-
 // --- MAIN FUNCTION ---
 int main() {
+    //Call DisplayBanner Function and Set console color function.
     displayBanner();
-
     setConsoleColor("green");
 
+    //Declare Variables
     string favoriteReplica = "";
     string playStyle = "";
-    const int months = 3;
     double costPerBb = 0.0;
-    double estimatedBbsPerMonth = 0.0;
-    double totalMonthlyCost = 0.0;
-    double averageHours = 0.0;
-    string operatorTier = "";
-    string budgetWarning = "";
     SkillLevel userSkill = BEGINNER;
 
-    //Array variables
-    //struct Declaration
-    MonthLog history[months] = {};
+    //Class declaraiton
+    Session month1S;
 
+    //Call getValidatedInput function
     getValidatedInputs(favoriteReplica, playStyle, costPerBb, userSkill);
 
-    //Call/collect averageHours from getMonthlyHoursAverage function.
-    averageHours = getMonthlyHoursAverage(history, months);
-
-    calculateTacticalMetrics(averageHours, costPerBb, playStyle,
-        estimatedBbsPerMonth, totalMonthlyCost,
-        operatorTier, budgetWarning);
-
-    runTacticalMenu(favoriteReplica, playStyle,
-        estimatedBbsPerMonth, costPerBb, totalMonthlyCost,
-        operatorTier, budgetWarning);
-
-
-
-    saveReportToFile(favoriteReplica, playStyle, averageHours,
-        estimatedBbsPerMonth, costPerBb, totalMonthlyCost,
-        operatorTier, budgetWarning, userSkill, history, months);
-
+    //call class functions
+    month1S.getMonthlyHoursAverage();
+    month1S.calculateTacticalMetrics(costPerBb, playStyle);
+    month1S.runTacticalMenu(costPerBb, playStyle);
+    month1S.saveReportToFile(favoriteReplica, playStyle, costPerBb, userSkill);
+    
+    //Call setConsoleColor function again
     setConsoleColor("reset");
 
     return 0;
 }
 
 // --- FUNCTION DEFINITIONS ---
-
 // Function to display the banner and simulated diagnostics (Includes fixed for-loop)
 void displayBanner() {
     cout << "========================================================" << endl;
@@ -143,186 +315,4 @@ void getValidatedInputs(string& favoriteReplica, string& playStyle, double& cost
         cin >> costPerBb;
     }
     cout << endl;
-}
-
-// Function to perform calculations and evaluate compound condition if/else statements
-void calculateTacticalMetrics(double averageHours, double costPerBb, string playStyle,
-    double& estimatedBbsPerMonth, double& totalMonthlyCost,
-    string& operatorTier, string& budgetWarning) {
-    // Compute derived values
-    estimatedBbsPerMonth = averageHours * 600.0;
-    totalMonthlyCost = estimatedBbsPerMonth * costPerBb;
-
-    // Compound if/else block 1: Determines Operator Tier
-    if (averageHours >= 15 && costPerBb >= 0.03) {
-        operatorTier = "Tier-1 Heavy Operator (High Engagement & Precision Ammo)";
-    }
-    else if (averageHours >= 5 && costPerBb >= 0.02) {
-        operatorTier = "Veteran Skirmisher (Moderate Activity)";
-    }
-    else {
-        operatorTier = "Casual Weekend Operative (Light Activity)";
-    }
-
-    // Compound if/else block 2: Determines Budget Risk
-    if (averageHours > 40.0 && (playStyle == "Milsim" || playStyle == "milsim" || playStyle == "CQB" || playStyle == "cqb")) {
-        budgetWarning = "High Consumption Warning: High expenditure rate detected for intensive play style.";
-    }
-    else {
-        budgetWarning = "Expense Level: Operating within standard budgetary thresholds.";
-    }
-}
-
-// Function to run the interactive menu using a do-while loop and switch statement
-void runTacticalMenu(string favoriteReplica, string playStyle,
-    double estimatedBbsPerMonth, double costPerBb, double totalMonthlyCost,
-    string operatorTier, string budgetWarning){
-    int menuChoice = 0;
-
-    do {
-        cout << "========================================================" << endl;
-        cout << "              EXTRA TACTICAL OPERATIONS MENU            " << endl;
-        cout << "========================================================" << endl;
-        cout << "1. Financial & Ammo Consumption Breakdown" << endl;
-        cout << "2. Operator Tier & Experience Analysis" << endl;
-        cout << "3. Proceed to Final Report File Generation" << endl;
-        cout << "Enter your menu selection (1-3): ";
-        cin >> menuChoice;
-        cout << endl;
-
-        // Validation loop for menu choice
-        while (!cin) {
-            cout << "Input Error: Invalid selection type! Enter a number (1-3): ";
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cin >> menuChoice;
-        }
-
-        // Switch statement handling menu navigation
-        switch (menuChoice) {
-        case 1:
-            cout << "[Menu Selection 1]: Generating Financial & Consumption Breakdown..." << endl;
-            cout << "Estimated Monthly Expense: $" << fixed << setprecision(2) << totalMonthlyCost << endl;
-            cout << "Advisory Notice: " << budgetWarning << endl << endl;
-            break;
-        case 2:
-            cout << "[Menu Selection 2]: Generating Tier & Experience Analysis..." << endl;
-            cout << "Assessed Classification: " << operatorTier << endl << endl;
-            break;
-        case 3:
-            cout << "[Menu Selection 3]: Exiting menu and finalizing report..." << endl << endl;
-            break;
-        default:
-            cout << "[Invalid Selection]: Please choose an option between 1 and 3." << endl << endl;
-            break;
-        }
-    } while (menuChoice != 3);
-}
-
-//Function to get montly hours average
-double getMonthlyHoursAverage(MonthLog history[], int months) {
-
-    double totalHours = 0.0;
-
-    cout << "Enter your hours for the last " << months << " MONTHS:" << endl;
-
-    for (int i = 0; i < months; i++) {
-        history[i].monthNumber = i + 1;
-        cout << "Enter hours played for Month " << i + 1 << ": ";
-        cin >> history[i].hoursPlayed;
-
-        // Array Based Validation 
-        while (!cin || history[i].hoursPlayed < 0) {
-            cout << "Invalid input. Enter zero or more hours: ";
-            cin.clear();
-            cin.ignore(10000, '\n');
-            cin >> history[i].hoursPlayed;
-        }
-
-        totalHours += history[i].hoursPlayed;
-    }
-
-    cin.ignore(10000, '\n');
-
-    // Return the calculated average
-    return totalHours / months;
-}
-
-// Function to display the summary table and save the formatted report to "report.txt"
-void saveReportToFile(string favoriteReplica, string playStyle, double averageHours,
-    double estimatedBbsPerMonth, double costPerBb, double totalMonthlyCost,
-    string operatorTier, string budgetWarning, SkillLevel userSkill, MonthLog history [], int months) {
-
-    //If/Else Strucure for userSkill enum
-    string skillName = "";
-    if (userSkill == BEGINNER) {
-        skillName = "Beginner";
-    }
-    else if (userSkill == INTERMEDIATE) {
-        skillName = "Intermediate";
-    }
-    else {
-        skillName = "Advanced";
-    }
-
-
-    // --- Formatted Console Output Table ---
-    cout << fixed << showpoint << setprecision(2);
-    cout << "========================================================" << endl;
-    cout << "               AIRSOFT TACTICAL SUMMARY REPORT          " << endl;
-    cout << "========================================================" << endl;
-    cout << setw(30) << left << "Favorite Replica:" << setw(17) << right << favoriteReplica << endl;
-    cout << setw(30) << left << "Preferred Play Style:" << setw(17) << right << playStyle << endl;
-    cout << setw(30) << left << "Skill Level:" << setw(22) << right << skillName << endl;
-    cout << "========================================================" << endl;
-    cout << "               HOURS PLAYED PER MONTH         " << endl;
-    cout << "========================================================" << endl;
-    for (int i = 0; i < months; i++) {
-        cout << setw(1) << left << "Month " << history[i].monthNumber << ":" << setw(36) << right << "Hours Played: " << history[i].hoursPlayed << endl;
-    }
-    cout << "========================================================" << endl;
-    cout << setw(30) << left << "Average Hours Played/Month:" << setw(18) << right << averageHours << endl;
-    cout << setw(30) << left << "Estimated BBs/Month:" << setw(21) << right << estimatedBbsPerMonth << endl;
-    cout << setw(30) << left << "Cost Per BB:" << setw(15) << right << "$" << costPerBb << endl;
-    cout << setw(30) << left << "Estimated Monthly Expense:" << setw(15) << right << "$" << totalMonthlyCost << endl;
-    cout << setw(30) << left << "Operator Classification:" << setw(20) << right << operatorTier << endl;
-    cout << setw(30) << left << "Budget Warning:" << setw(20) << right << budgetWarning << endl;
-    cout << "========================================================" << endl;
-
-
-    // --- File Output Stream ---
-    ofstream reportFile;
-    reportFile.open("report.txt");
-
-    if (!reportFile) {
-        cout << "Error: Could not create or open 'report.txt'!" << endl;
-        return;
-    }
-
-    // Write formatted report to file
-    reportFile << fixed << showpoint << setprecision(2);
-    reportFile << "========================================================" << endl;
-    reportFile << "               AIRSOFT TACTICAL SUMMARY REPORT          " << endl;
-    reportFile << "========================================================" << endl;
-    reportFile << setw(30) << left << "Favorite Replica:" << setw(17) << right << favoriteReplica << endl;
-    reportFile << setw(30) << left << "Preferred Play Style:" << setw(17) << right << playStyle << endl;
-    reportFile << setw(30) << left << "Skill Level:" << setw(22) << right << skillName << endl;
-    reportFile << "========================================================" << endl;
-    reportFile << "               HOURS PLAYED PER MONTH         " << endl;
-    reportFile << "========================================================" << endl;
-    for (int i = 0; i < months; i++) {
-        reportFile << setw(1) << left << "Month " << history[i].monthNumber << ":" << setw(36) << right << "Hours Played: " << history[i].hoursPlayed << endl;
-    }
-    reportFile << "========================================================" << endl;
-    reportFile << setw(30) << left << "Average Hours Played/Month:" << setw(18) << right << averageHours << endl;
-    reportFile << setw(30) << left << "Estimated BBs/Month:" << setw(21) << right << estimatedBbsPerMonth << endl;
-    reportFile << setw(30) << left << "Cost Per BB:" << setw(15) << right << "$" << costPerBb << endl;
-    reportFile << setw(30) << left << "Estimated Monthly Expense:" << setw(15) << right << "$" << totalMonthlyCost << endl;
-    reportFile << setw(30) << left << "Operator Classification:" << setw(20) << right << operatorTier << endl;
-    reportFile << setw(30) << left << "Budget Warning:" << setw(20) << right << budgetWarning << endl;
-    reportFile << "========================================================" << endl;
-
-    reportFile.close();
-
-    cout << endl << "Success: Formatted report saved to 'report.txt'." << endl;
 }
